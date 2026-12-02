@@ -12,7 +12,7 @@
     "preview": "vp preview",
     "test:legacy": "node qa.cjs && node qa-audio.cjs",
     "dev:direct": "vp dev",
-    "skills:sync": "skills experimental_sync -a codex --copy -y && node scripts/sync-reui-skill.mjs",
+    "skills:sync": "skills sync -a codex --copy -y && node scripts/sync-reui-skill.mjs",
     "mcp:sync": "node scripts/sync-mcp-config.mjs"
   },
   "dependencies": {
@@ -33,7 +33,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
-    "skills": "1.8.1",
+    "skills": "^1.10.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite-plus": "1.7.0"
