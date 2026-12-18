@@ -64,6 +64,12 @@
       "skills": [
         "frontend-design"
       ]
+    },
+    {
+      "source": "GoogleChrome/modern-web-guidance",
+      "skills": [
+        "modern-web-guidance"
+      ]
     }
   ]
 }

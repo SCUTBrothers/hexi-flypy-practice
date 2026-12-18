@@ -50,6 +50,7 @@ Object.defineProperty(window, "SpeechSynthesisUtterance", {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  history.replaceState(null, "", location.pathname);
   utterances.length = 0;
   vi.clearAllMocks();
 });

@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -51,6 +53,23 @@ import { ArticleLine } from "./ArticleLine";
 import { ShadowPractice } from "./ShadowPractice";
 import { ROW_COURSES, type RowCourse } from "./row-course";
 import { applyTheme, getTheme, readTheme, THEMES, type ThemeId } from "./theme";
+import { hasOpenLayer } from "./dom";
+import { parseHashRoute, serializeHashRoute } from "./route";
+import type { LowercaseLetter, ShapePage } from "./shape/types";
+import type { ShapeSummaryMeta } from "./shape/components/ShapeWorkspace";
+
+const ShapeWorkspace = lazy(() => import("./shape/components/ShapeWorkspace"));
+
+const shapeNavOrder: readonly {
+  readonly id: ShapePage;
+  readonly label: string;
+  readonly icon: string;
+}[] = [
+  { id: "practice", label: "分组进阶", icon: "grid" },
+  { id: "random", label: "随机测验", icon: "shuffle" },
+  { id: "mistakes", label: "形码错题", icon: "book" },
+  { id: "layout", label: "字根速查", icon: "compass" },
+];
 
 const pages: Record<Page, { label: string; icon: string; title: string; description: string }> = {
   practice: {
@@ -305,17 +324,6 @@ function Answer({ item }: { item: Item }) {
   );
 }
 
-function hasOpenLayer(): boolean {
-  if (document.querySelector('[role="dialog"]:not([hidden]), [data-open][data-slot$="-content"]')) {
-    return true;
-  }
-  try {
-    return Boolean(document.querySelector("[popover]:popover-open"));
-  } catch {
-    return false;
-  }
-}
-
 function readAudioSettings(): { autoRead: boolean; rate: number } {
   try {
     const p = JSON.parse(localStorage.getItem("hexi-audio-v1") || "null");
@@ -342,13 +350,54 @@ function readKeyboardVisible(): boolean {
 }
 
 export default function App() {
-  const [page, setPage] = useState<Page>("practice");
+  const initialRoute = parseHashRoute(location.hash);
+  const [track, setTrack] = useState<"pinyin" | "shape">(initialRoute.track);
+  const [shapePage, setShapePage] = useState<ShapePage>(
+    initialRoute.track === "shape" ? initialRoute.page : "practice",
+  );
+  const [shapeRouteGroup, setShapeRouteGroup] = useState<string | undefined>(
+    initialRoute.track === "shape" ? initialRoute.groupId : undefined,
+  );
+  const [shapeRouteKey, setShapeRouteKey] = useState<LowercaseLetter | undefined>(
+    initialRoute.track === "shape" ? initialRoute.layoutKey : undefined,
+  );
+  const [shapeSummary, setShapeSummary] = useState<ShapeSummaryMeta>({
+    todayCount: 0,
+    masteredCount: 0,
+    mistakeCount: 0,
+    dictCharCount: 0,
+    hasActiveSession: false,
+  });
+  const shapeInputRef = useRef<HTMLInputElement>(null);
+
+  const [page, setPage] = useState<Page>(
+    initialRoute.track === "pinyin" ? initialRoute.page : "practice",
+  );
   const [groupId, setGroupId] = useState(GROUPS[0].id);
   const [practiceType, setPracticeType] = useState<PracticeType>("syllable");
-  const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    progress: loadProgress(),
-    session: createSession("practice"),
-  }));
+  const [state, dispatch] = useReducer(reducer, undefined, () => {
+    const progress = loadProgress();
+    const initialSession =
+      initialRoute.track === "shape"
+        ? createSession("practice")
+        : initialRoute.page === "practice"
+          ? createSession("practice")
+          : initialRoute.page === "rows"
+            ? createSession(
+                "rows",
+                ROW_COURSES[0].id,
+                "syllable",
+                [],
+                ROW_COURSES[0].sentences[0].id,
+              )
+            : initialRoute.page === "shadow"
+              ? createSession("shadow", GROUPS[0].id, "syllable", [], ARTICLES[0].id)
+              : null;
+    return {
+      progress,
+      session: initialSession,
+    };
+  });
   const { progress, session } = state;
   const articleCompletion = progress.articleCompletion ?? {};
   const articleCount = ARTICLES.filter((article) => {
@@ -425,12 +474,18 @@ export default function App() {
     progress.completed.includes(["initial", "zero"].includes(id) ? id : id + ":syllable");
   const mastered = GROUPS.filter((g) => isDone(g.id)).length;
   const activeTheme = getTheme(themeId);
-  const isTypingPage = Boolean(session && !session.done);
+  const isTypingPage =
+    track === "pinyin" ? Boolean(session && !session.done) : shapeSummary.hasActiveSession;
   const anyDialogOpen = helpOpen || soundOpen || groupOpen || themeOpen;
-  const zenFade = typingActive && isTypingPage && !session?.paused && !anyDialogOpen;
+  const zenFade =
+    typingActive && isTypingPage && (track === "shape" || !session?.paused) && !anyDialogOpen;
 
   const handleTypingActivity = useCallback((active: boolean) => {
     setTypingActive(active);
+  }, []);
+
+  const handleShapeSummary = useCallback((summary: ShapeSummaryMeta) => {
+    setShapeSummary(summary);
   }, []);
 
   useEffect(() => {
@@ -520,6 +575,7 @@ export default function App() {
 
   useEffect(() => {
     if (
+      track === "pinyin" &&
       unlocked &&
       autoRead &&
       session &&
@@ -533,6 +589,7 @@ export default function App() {
     }
     return () => SpeechCoach.stop();
   }, [
+    track,
     unlocked,
     autoRead,
     rate,
@@ -545,6 +602,65 @@ export default function App() {
     soundOpen,
   ]);
 
+  const lastProgrammaticHash = useRef<string | null>(null);
+  const hashSyncRef = useRef({
+    sessionMode: session?.mode,
+    start,
+    startRow,
+    groupId,
+    shadowArticleId,
+  });
+  hashSyncRef.current = {
+    sessionMode: session?.mode,
+    start,
+    startRow,
+    groupId,
+    shadowArticleId,
+  };
+
+  // Sync browser back/forward navigation with Hash routes.
+  useEffect(() => {
+    const onHashChange = () => {
+      const normalized = location.hash.replace(/^#/, "");
+      if (lastProgrammaticHash.current !== null && lastProgrammaticHash.current === normalized) {
+        lastProgrammaticHash.current = null;
+        return;
+      }
+      lastProgrammaticHash.current = null;
+      const next = parseHashRoute(location.hash);
+      SpeechCoach.stop();
+      setTypingActive(false);
+      if (next.track === "shape") {
+        setTrack("shape");
+        setShapePage(next.page);
+        setShapeRouteGroup(next.groupId);
+        setShapeRouteKey(next.layoutKey);
+      } else {
+        setTrack("pinyin");
+        setPage(next.page);
+        const currentSync = hashSyncRef.current;
+        if (next.page === "practice") {
+          if (currentSync.sessionMode !== "practice") currentSync.start("practice");
+        } else if (next.page === "rows") {
+          if (currentSync.sessionMode !== "rows") currentSync.startRow(ROW_COURSES[0]);
+        } else if (next.page === "shadow") {
+          if (currentSync.sessionMode !== "shadow") {
+            currentSync.start(
+              "shadow",
+              currentSync.groupId,
+              "syllable",
+              currentSync.shadowArticleId,
+            );
+          }
+        } else {
+          dispatch({ type: "start", session: null });
+        }
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
   const submitRef = useRef(submit);
   submitRef.current = submit;
   const sessionInputRef = useRef(session?.input ?? "");
@@ -552,7 +668,15 @@ export default function App() {
 
   // In drill modes, pressing a plain letter while focused on non-text chrome snaps back and types immediately.
   useEffect(() => {
-    if (!session || session.done || session.paused || page === "shadow" || page === "rows") return;
+    if (
+      track !== "pinyin" ||
+      !session ||
+      session.done ||
+      session.paused ||
+      page === "shadow" ||
+      page === "rows"
+    )
+      return;
     if (anyDialogOpen) return;
     const handleKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
@@ -575,7 +699,7 @@ export default function App() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [session?.done, session?.paused, page, anyDialogOpen]);
+  }, [track, session?.done, session?.paused, page, anyDialogOpen]);
 
   useEffect(
     () => () => {
@@ -596,9 +720,16 @@ export default function App() {
     });
   }
 
+  const writeHash = useCallback((nextHash: string) => {
+    const normalized = nextHash.replace(/^#/, "");
+    if (location.hash.replace(/^#/, "") === normalized) return;
+    lastProgrammaticHash.current = normalized;
+    location.hash = normalized;
+  }, []);
+
   function startShadow(articleId = shadowArticleId) {
     setPage("shadow");
-    location.hash = "shadow";
+    writeHash("shadow");
     setShadowArticleId(articleId);
     setShadowRound((round) => round + 1);
     start("shadow", groupId, "syllable", articleId);
@@ -614,6 +745,7 @@ export default function App() {
   }
 
   function navigate(next: Page) {
+    setTrack("pinyin");
     if (next === "shadow") {
       startShadow();
       return;
@@ -621,10 +753,46 @@ export default function App() {
     SpeechCoach.stop();
     setTypingActive(false);
     setPage(next);
-    location.hash = next;
+    writeHash(next);
     if (next === "practice") start("practice");
     else if (next === "rows") startRow(ROW_COURSES[0]);
     else dispatch({ type: "start", session: null });
+  }
+
+  const navigateShape = useCallback(
+    (next: {
+      readonly page: ShapePage;
+      readonly groupId?: string;
+      readonly layoutKey?: LowercaseLetter;
+    }) => {
+      SpeechCoach.stop();
+      setTypingActive(false);
+      setTrack("shape");
+      setShapePage(next.page);
+      setShapeRouteGroup(next.groupId);
+      setShapeRouteKey(next.layoutKey);
+      writeHash(
+        serializeHashRoute({
+          track: "shape",
+          page: next.page,
+          groupId: next.groupId,
+          layoutKey: next.layoutKey,
+        }),
+      );
+    },
+    [writeHash],
+  );
+
+  function switchTrack(nextTrack: "pinyin" | "shape") {
+    if (nextTrack === track) return;
+    SpeechCoach.stop();
+    setTypingActive(false);
+    setFocusMode(false);
+    if (nextTrack === "shape") {
+      navigateShape({ page: shapePage, groupId: shapeRouteGroup, layoutKey: shapeRouteKey });
+    } else {
+      navigate(page);
+    }
   }
 
   function chooseGroup(id: string) {
@@ -645,9 +813,11 @@ export default function App() {
 
   function toggleFocus() {
     setFocusMode((enabled) => !enabled);
-    (inputRef.current ?? document.querySelector<HTMLInputElement>(".shadow-input"))?.focus({
-      preventScroll: true,
-    });
+    const field =
+      track === "shape"
+        ? shapeInputRef.current
+        : (inputRef.current ?? document.querySelector<HTMLInputElement>(".shadow-input"));
+    field?.focus({ preventScroll: true });
   }
 
   function submit(value: string) {
@@ -1237,7 +1407,7 @@ export default function App() {
   return (
     <div
       className="app-shell"
-      data-focus={focusMode && session ? "on" : undefined}
+      data-focus={focusMode && isTypingPage ? "on" : undefined}
       data-typing={zenFade ? "on" : undefined}
       onKeyDown={(event) => {
         if (
@@ -1254,41 +1424,71 @@ export default function App() {
     >
       <header className="studio-header mt-chrome-fade">
         <div className="studio-header-inner">
-          <a
-            href="#practice"
-            className="brand"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("practice");
-            }}
-          >
-            <span className="brand-mark">
-              <Icon name="leaf" />
-            </span>
-            <span className="brand-text">
-              鹤习<small>flypy</small>
-            </span>
-          </a>
+          <div className="brand-cluster">
+            <a
+              href={track === "shape" ? "#shape/practice" : "#practice"}
+              className="brand"
+              onClick={(e) => {
+                e.preventDefault();
+                if (track === "shape") navigateShape({ page: "practice" });
+                else navigate("practice");
+              }}
+            >
+              <span className="brand-mark">
+                <Icon name="leaf" />
+              </span>
+              <span className="brand-text">
+                鹤习<small>flypy</small>
+              </span>
+            </a>
+
+            <SegmentedControl
+              aria-label="训练体系"
+              value={track}
+              onValueChange={(value) => {
+                if (value === "pinyin" || value === "shape") switchTrack(value);
+              }}
+              className="choice track-switch"
+            >
+              <SegmentedControlItem value="pinyin">双拼</SegmentedControlItem>
+              <SegmentedControlItem value="shape">形码</SegmentedControlItem>
+            </SegmentedControl>
+          </div>
 
           <nav className="studio-nav" aria-label="主要导航">
-            {navOrder.map((p) => (
-              <Button
-                key={p}
-                onClick={() => navigate(p)}
-                className="nav-button"
-                aria-current={page === p ? "page" : undefined}
-              >
-                <Icon name={pages[p].icon} />
-                <span>{pages[p].label}</span>
-                {p === "mistakes" && mistakes.length > 0 && (
-                  <span className="count">{mistakes.length}</span>
-                )}
-              </Button>
-            ))}
+            {track === "pinyin"
+              ? navOrder.map((p) => (
+                  <Button
+                    key={p}
+                    onClick={() => navigate(p)}
+                    className="nav-button"
+                    aria-current={page === p ? "page" : undefined}
+                  >
+                    <Icon name={pages[p].icon} />
+                    <span>{pages[p].label}</span>
+                    {p === "mistakes" && mistakes.length > 0 && (
+                      <span className="count">{mistakes.length}</span>
+                    )}
+                  </Button>
+                ))
+              : shapeNavOrder.map((item) => (
+                  <Button
+                    key={item.id}
+                    onClick={() => navigateShape({ page: item.id })}
+                    className="nav-button"
+                    aria-current={shapePage === item.id ? "page" : undefined}
+                  >
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                    {item.id === "mistakes" && shapeSummary.mistakeCount > 0 && (
+                      <span className="count">{shapeSummary.mistakeCount}</span>
+                    )}
+                  </Button>
+                ))}
           </nav>
 
           <div className="practice-tools">
-            {session && (
+            {(track === "pinyin" ? Boolean(session) : shapeSummary.hasActiveSession) && (
               <Button className="tool-trigger" aria-pressed={focusMode} onClick={toggleFocus}>
                 <Icon name="focus" />
                 <span>{focusMode ? "退出专注" : "专注模式"}</span>
@@ -1310,9 +1510,9 @@ export default function App() {
               <DialogContent
                 className="help-dialog"
                 finalFocus={() => {
-                  if (!focusAfterSound.current || !session || session.done || session.paused) {
-                    return null;
-                  }
+                  if (!focusAfterSound.current) return null;
+                  if (track === "shape") return shapeInputRef.current;
+                  if (!session || session.done || session.paused) return null;
                   return (
                     inputRef.current ?? document.querySelector<HTMLInputElement>(".shadow-input")
                   );
@@ -1367,9 +1567,9 @@ export default function App() {
               <DialogContent
                 className="help-dialog"
                 finalFocus={() => {
-                  if (!focusAfterTheme.current || !session || session.done || session.paused) {
-                    return null;
-                  }
+                  if (!focusAfterTheme.current) return null;
+                  if (track === "shape") return shapeInputRef.current;
+                  if (!session || session.done || session.paused) return null;
                   return (
                     inputRef.current ?? document.querySelector<HTMLInputElement>(".shadow-input")
                   );
@@ -1414,15 +1614,39 @@ export default function App() {
               </DialogTrigger>
               <DialogBackdrop />
               <DialogContent className="help-dialog">
-                <DialogTitle>练习指南</DialogTitle>
-                <DialogDescription>先听音、拆拼音，再回想韵母所在的键。</DialogDescription>
-                <ol className="my-5 list-decimal space-y-3 pl-5 text-sm leading-7">
-                  <li>切换到英文输入法。每个汉字输入两位字母，答对自动进入下一题。</li>
-                  <li>开始打字后周边栏会自动淡出；移动鼠标或按 Esc 即可呼回控制栏。</li>
-                  <li>听音模式隐藏题目；空格可以重听，查看提示后本轮不会点亮分组。</li>
-                  <li>错题连续独立答对三次自动移出。进度保存在当前浏览器，换设备不会自动同步。</li>
-                  <li>按 Tab 再按 Enter 可快速重打当前轮次；朗读使用设备普通话语音。</li>
-                </ol>
+                <DialogTitle>{track === "shape" ? "形码练习指南" : "练习指南"}</DialogTitle>
+                <DialogDescription>
+                  {track === "shape"
+                    ? "先记六画与强记部件，再按首末规则拆字取码，最后四码音形连打。"
+                    : "先听音、拆拼音，再回想韵母所在的键。"}
+                </DialogDescription>
+                {track === "shape" ? (
+                  <ol className="my-5 flex list-decimal flex-col gap-3 pl-5 text-sm leading-7">
+                    <li>
+                      切换到英文输入法：字根练习输入 1 位，单字拆码输入 2 位，音形合练连敲 4 位。
+                    </li>
+                    <li>
+                      首次按错会展开拆字线索与记忆口诀；同一题连续答错 2 次或按 ? 键自动显示按键。
+                    </li>
+                    <li>
+                      4 键音形合练中，前 2 位双拼打对、形码出错时自动保留音码，直接续敲形码即可。
+                    </li>
+                    <li>
+                      字根速查支持离线查字与浏览器本地导入 Rime 单字词典，数据仅存本地不上传。
+                    </li>
+                    <li>独立完成且正确率达到 90% 点亮分组；形码错题连续独立答对 3 次自动移出。</li>
+                  </ol>
+                ) : (
+                  <ol className="my-5 list-decimal space-y-3 pl-5 text-sm leading-7">
+                    <li>切换到英文输入法。每个汉字输入两位字母，答对自动进入下一题。</li>
+                    <li>开始打字后周边栏会自动淡出；移动鼠标或按 Esc 即可呼回控制栏。</li>
+                    <li>听音模式隐藏题目；空格可以重听，查看提示后本轮不会点亮分组。</li>
+                    <li>
+                      错题连续独立答对三次自动移出。进度保存在当前浏览器，换设备不会自动同步。
+                    </li>
+                    <li>按 Tab 再按 Enter 可快速重打当前轮次；朗读使用设备普通话语音。</li>
+                  </ol>
+                )}
                 <DialogClose data-variant="solid">知道了，开始练习</DialogClose>
               </DialogContent>
             </Dialog>
@@ -1431,444 +1655,483 @@ export default function App() {
       </header>
 
       <main className="main-content" data-arena={isTypingPage ? "true" : undefined}>
-        {saveError && (
-          <p className="mt-alert-banner" role="alert">
-            {saveError}
-          </p>
-        )}
-
-        {!session && (
-          <div className="page-heading">
-            <h1>{pages[page].title}</h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">{pages[page].description}</p>
-          </div>
-        )}
-
-        {page === "rows" && session?.mode === "rows" && (
-          <div className="mt-shadow-wrapper">
-            <div className="mt-row-selector mt-chrome-fade" aria-label="盲打课程键位行">
-              {ROW_COURSES.map((row) => (
-                <Button
-                  key={row.id}
-                  className="course-card row-course-card"
-                  aria-pressed={row.id === activeCourse.id}
-                  aria-current={row.id === activeCourse.id ? "step" : undefined}
-                  onClick={() => startRow(row)}
-                >
-                  <span className="min-w-0">
-                    <strong>{row.label}</strong>
-                    <small>{row.keys.toUpperCase().split("").join(" ")}</small>
-                    <small>
-                      已练 {row.sentences.filter((s) => rowCompleted.has(s.id)).length} /{" "}
-                      {row.sentences.length} 句
-                    </small>
-                  </span>
-                </Button>
-              ))}
-            </div>
-            <ShadowPractice
-              key={shadowRound}
-              course={activeCourse}
-              article={activeCourse.sentences.find((s) => s.id === session.articleId)!}
-              session={session}
-              completed={rowCompleted}
-              pinyinHints={pinyinHints}
-              themeKey={themeId}
-              onInput={submit}
-              onArticle={(id) => startRow(activeCourse, id)}
-              onRestart={() => startRow(activeCourse, session.articleId)}
+        {track === "shape" ? (
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-muted-foreground" role="status">
+                正在载入形码练习模块…
+              </div>
+            }
+          >
+            <ShapeWorkspace
+              page={shapePage}
+              routeGroupId={shapeRouteGroup}
+              routeLayoutKey={shapeRouteKey}
+              onNavigate={navigateShape}
               onTypingActivity={handleTypingActivity}
+              onSummaryChange={handleShapeSummary}
+              keySound={keySound}
+              audioSettings={audioSettings}
+              onAudioSettings={setAudioSettings}
+              unlocked={unlocked}
+              onUnlockAudio={() => setUnlocked(true)}
+              voice={voice}
+              anyOuterDialogOpen={anyDialogOpen}
+              inputRef={shapeInputRef}
             />
-          </div>
-        )}
-
-        {page === "shadow" && session?.mode === "shadow" && (
-          <div className="mt-shadow-wrapper">
-            <div className="shadow-progress mt-chrome-fade">
-              <p className="text-xs">
-                影子跟打进度{" "}
-                <strong>
-                  已练习 {shadowCompleted.size} / {ARTICLES.length} 篇
-                </strong>
+          </Suspense>
+        ) : (
+          <>
+            {saveError && (
+              <p className="mt-alert-banner" role="alert">
+                {saveError}
               </p>
-              <Bar value={(shadowCompleted.size / ARTICLES.length) * 100} label="影子跟打完成度" />
-            </div>
-            <ShadowPractice
-              key={shadowRound}
-              article={ARTICLES.find((article) => article.id === shadowArticleId)!}
-              session={session}
-              completed={shadowCompleted}
-              pinyinHints={pinyinHints}
-              themeKey={themeId}
-              onInput={submit}
-              onArticle={startShadow}
-              onRestart={() => startShadow()}
-              onTypingActivity={handleTypingActivity}
-            />
-          </div>
-        )}
+            )}
 
-        {practicePanel}
-
-        {page === "layout" && (
-          <div className="flex flex-col gap-6">
-            <Frame spacing="default">
-              <FrameHeader>
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-semibold">小鹤双拼键位图</h2>
-                  <span className="text-xs text-muted-foreground">点击任意键位查看映射与例字</span>
-                </div>
-              </FrameHeader>
-              <FramePanel>
-                <Keyboard active={selectedKey} onKey={setSelectedKey} />
-              </FramePanel>
-            </Frame>
-
-            <div className="grid gap-5 lg:grid-cols-2">
-              <Frame spacing="default">
-                <FramePanel className="flex flex-col gap-5">
-                  <div className="flex items-center gap-4">
-                    <kbd className="inspect-key">{selectedKey.toUpperCase()}</kbd>
-                    <div>
-                      <p className="text-xs text-muted-foreground">当前键位</p>
-                      <h2 className="mt-1 text-xl font-semibold">
-                        {KEYMAP[selectedKey].join(" / ")}
-                        {INITIALS[selectedKey] && (
-                          <small className="ml-2 text-sm font-normal text-muted-foreground">
-                            声母 {INITIALS[selectedKey]}
-                          </small>
-                        )}
-                      </h2>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2.5">
-                    {EXAMPLES[selectedKey].slice(0, 4).map((x) => (
-                      <div key={x.han} className="example">
-                        <strong>{x.han}</strong>
-                        <span>
-                          {x.py} · {x.answer}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <div>
-                    <Button
-                      data-variant="solid"
-                      onClick={() => {
-                        setPage("practice");
-                        chooseGroup(GROUPS.find((g) => g.keys.includes(selectedKey))!.id);
-                      }}
-                    >
-                      练习所在分组
-                      <Icon name="arrow" />
-                    </Button>
-                  </div>
-                </FramePanel>
-              </Frame>
-
-              <Frame spacing="default">
-                <FramePanel className="flex flex-col gap-4">
-                  <h3 className="text-sm font-semibold">零声母，记住三个规则</h3>
-                  <div className="rule">
-                    <kbd>aa</kbd>
-                    <p>
-                      单字母重复打<small>a · o · e</small>
-                    </p>
-                  </div>
-                  <div className="rule">
-                    <kbd>ai</kbd>
-                    <p>
-                      双字母保持全拼<small>ai · an · er · ou…</small>
-                    </p>
-                  </div>
-                  <div className="rule">
-                    <kbd>ah</kbd>
-                    <p>
-                      三字母：首字母 + 韵母键<small>ang → ah · eng → eg</small>
-                    </p>
-                  </div>
-                  <a
-                    className="mt-accent-link text-xs underline"
-                    href="https://flypy.cc/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    规则来源：小鹤官方网站 ↗
-                  </a>
-                </FramePanel>
-              </Frame>
-            </div>
-          </div>
-        )}
-
-        {!session && page === "random" && (
-          <div className="grid gap-5 md:grid-cols-2">
-            {(["syllable", "mapping"] as const).map((type) => (
-              <Frame key={type} spacing="default">
-                <FramePanel className="flex flex-col gap-4">
-                  <div className="mode-art">
-                    <span>{type === "syllable" ? "鹤" : "iu"}</span>
-                    <kbd>{type === "syllable" ? "H E" : "Q"}</kbd>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">
-                      {type === "syllable" ? "组合输入" : "巩固映射"}
-                    </p>
-                    <h2 className="mt-1 text-xl font-semibold">
-                      随机{type === "syllable" ? "拼字" : "韵母"}
-                    </h2>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                      {type === "syllable"
-                        ? "两键一字。练习一段时间后，会自动多出常错键位对应的字。"
-                        : "打乱所有韵母，找到对应按键。适合刚记完键位的你。"}
-                    </p>
-                  </div>
-                  <div className="mt-auto pt-2">
-                    <Button
-                      data-variant="solid"
-                      onClick={() => {
-                        setPracticeType(type);
-                        start("random", groupId, type);
-                      }}
-                    >
-                      开始{type === "syllable" ? "拼字" : "韵母"}练习 · 30 题<Icon name="arrow" />
-                    </Button>
-                  </div>
-                </FramePanel>
-              </Frame>
-            ))}
-          </div>
-        )}
-
-        {!session && page === "mistakes" && (
-          <div className="flex flex-col gap-6">
-            <Frame spacing="default">
-              <FrameHeader>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 id="key-stats-heading" className="text-sm font-semibold">
-                      键位错误率
-                    </h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      按应按的键位和位置记录。显示答案后的按键不计入。常错键会在随机拼字中多出现。
-                    </p>
-                  </div>
-                  {keyStats.some((stat) => stat.errors > 0) && (
-                    <Button
-                      data-variant="solid"
-                      onClick={() => {
-                        navigate("random");
-                        setPracticeType("syllable");
-                        start("random", groupId, "syllable");
-                      }}
-                    >
-                      去随机拼字
-                    </Button>
-                  )}
-                </div>
-              </FrameHeader>
-              <FramePanel>
-                {keyStats.length ? (
-                  <div className="overflow-x-auto">
-                    {/* Compact static key-error summary table preserved for row-level accessibility and tests. */}
-                    <table className="mt-data-table w-full min-w-72 text-left text-sm">
-                      <thead>
-                        <tr>
-                          <th scope="col">键位</th>
-                          <th scope="col">位置</th>
-                          <th scope="col" className="text-right">
-                            错 / 尝试
-                          </th>
-                          <th scope="col" className="text-right">
-                            错误率
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(showAllKeyStats ? keyStats : keyStats.slice(0, 8)).map((stat) => (
-                          <tr key={stat.role + ":" + stat.key}>
-                            <td>
-                              <kbd>{stat.key.toUpperCase()}</kbd>
-                            </td>
-                            <td>{keyRoleLabels[stat.role]}</td>
-                            <td className="text-right tabular-nums">
-                              {stat.errors} / {stat.attempts}
-                            </td>
-                            <td className="text-right font-semibold tabular-nums">
-                              {Math.round((100 * stat.errors) / stat.attempts)}%
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {keyStats.length > 8 && (
-                      <Button
-                        className="mt-3"
-                        data-variant="ghost"
-                        aria-expanded={showAllKeyStats}
-                        onClick={() => setShowAllKeyStats(!showAllKeyStats)}
-                      >
-                        {showAllKeyStats ? "只看前 8 个键位" : "查看全部键位"}
-                      </Button>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">从下一次练习开始记录键位数据。</p>
-                )}
-              </FramePanel>
-            </Frame>
-
-            {mistakes.length ? (
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">{mistakes.length} 道待复习</p>
-                  <Button data-variant="solid" onClick={() => start("mistakes")}>
-                    开始错题复习
-                    <Icon name="arrow" />
-                  </Button>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {mistakes
-                    .sort((a, b) => b.misses - a.misses)
-                    .map((x) => (
-                      <Frame key={x.id} spacing="sm">
-                        <FramePanel className="flex flex-col gap-3">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <strong className="text-3xl font-medium">{x.han || x.prompt}</strong>
-                            <kbd>{x.answer.toUpperCase()}</kbd>
-                          </div>
-                          <p className="font-mono text-sm text-muted-foreground">
-                            {x.py || x.prompt}
-                          </p>
-                          <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-                            <span>错过 {x.misses} 次</span>
-                            <span>已巩固 {x.streak} / 3</span>
-                          </div>
-                        </FramePanel>
-                      </Frame>
-                    ))}
-                </div>
+            {!session && (
+              <div className="page-heading">
+                <h1>{pages[page].title}</h1>
+                <p className="mt-1.5 text-sm text-muted-foreground">{pages[page].description}</p>
               </div>
-            ) : (
-              <Frame spacing="default">
-                <FramePanel className="py-12 text-center">
-                  <div className="mt-result-badge">✓</div>
-                  <h2 className="mt-4 text-lg font-semibold">这里还是一张白纸。</h2>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    练习中遇到不熟悉的键位，会自动收集在这里。
+            )}
+
+            {page === "rows" && session?.mode === "rows" && (
+              <div className="mt-shadow-wrapper">
+                <div className="mt-row-selector mt-chrome-fade" aria-label="盲打课程键位行">
+                  {ROW_COURSES.map((row) => (
+                    <Button
+                      key={row.id}
+                      className="course-card row-course-card"
+                      aria-pressed={row.id === activeCourse.id}
+                      aria-current={row.id === activeCourse.id ? "step" : undefined}
+                      onClick={() => startRow(row)}
+                    >
+                      <span className="min-w-0">
+                        <strong>{row.label}</strong>
+                        <small>{row.keys.toUpperCase().split("").join(" ")}</small>
+                        <small>
+                          已练 {row.sentences.filter((s) => rowCompleted.has(s.id)).length} /{" "}
+                          {row.sentences.length} 句
+                        </small>
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+                <ShadowPractice
+                  key={shadowRound}
+                  course={activeCourse}
+                  article={activeCourse.sentences.find((s) => s.id === session.articleId)!}
+                  session={session}
+                  completed={rowCompleted}
+                  pinyinHints={pinyinHints}
+                  themeKey={themeId}
+                  onInput={submit}
+                  onArticle={(id) => startRow(activeCourse, id)}
+                  onRestart={() => startRow(activeCourse, session.articleId)}
+                  onTypingActivity={handleTypingActivity}
+                />
+              </div>
+            )}
+
+            {page === "shadow" && session?.mode === "shadow" && (
+              <div className="mt-shadow-wrapper">
+                <div className="shadow-progress mt-chrome-fade">
+                  <p className="text-xs">
+                    影子跟打进度{" "}
+                    <strong>
+                      已练习 {shadowCompleted.size} / {ARTICLES.length} 篇
+                    </strong>
                   </p>
-                  <div className="mt-5">
-                    <Button data-variant="solid" onClick={() => navigate("practice")}>
-                      去练习，慢慢熟悉
-                      <Icon name="arrow" />
-                    </Button>
-                  </div>
-                </FramePanel>
-              </Frame>
-            )}
-          </div>
-        )}
-
-        {!session && page === "articles" && (
-          <div className="flex flex-col gap-5">
-            <Frame spacing="default">
-              <FramePanel className="flex flex-col gap-2">
-                <p className="text-sm">
-                  文章练习进度{" "}
-                  <strong>
-                    已练习 {articleCount} / {ARTICLES.length} 篇
-                  </strong>
-                </p>
-                <Bar value={(articleCount / ARTICLES.length) * 100} label="文章练习完成度" />
-              </FramePanel>
-            </Frame>
-
-            <div className="library-tools">
-              <Input
-                type="search"
-                aria-label="搜索文章"
-                placeholder="搜索篇名、正文或练习音节"
-                value={search}
-                onValueChange={setSearch}
-              />
-              <Choice
-                label="文章分类"
-                value={articleCategory}
-                options={["全部", ...articleCategories].map((tag) => [tag, tag])}
-                onChange={setArticleCategory}
-              />
-              <span className="library-count" role="status">
-                {foundArticles.length} 篇
-              </span>
-            </div>
-
-            {!foundArticles.length && (
-              <div className="library-empty">
-                <p className="text-sm text-muted-foreground">没有找到匹配的文章</p>
-                <Button
-                  onClick={() => {
-                    setSearch("");
-                    setArticleCategory("全部");
-                  }}
-                >
-                  清除筛选
-                </Button>
+                  <Bar
+                    value={(shadowCompleted.size / ARTICLES.length) * 100}
+                    label="影子跟打完成度"
+                  />
+                </div>
+                <ShadowPractice
+                  key={shadowRound}
+                  article={ARTICLES.find((article) => article.id === shadowArticleId)!}
+                  session={session}
+                  completed={shadowCompleted}
+                  pinyinHints={pinyinHints}
+                  themeKey={themeId}
+                  onInput={submit}
+                  onArticle={startShadow}
+                  onRestart={() => startShadow()}
+                  onTypingActivity={handleTypingActivity}
+                />
               </div>
             )}
 
-            {articleCategories.map((tag) => {
-              const articles = foundArticles.filter((article) => article.tag === tag);
-              if (!articles.length) return null;
-              return (
-                <Frame stacked key={tag} spacing="sm">
+            {practicePanel}
+
+            {page === "layout" && (
+              <div className="flex flex-col gap-6">
+                <Frame spacing="default">
                   <FrameHeader>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-semibold">{tag}</h2>
-                      <Badge variant="outline">{articles.length} 篇</Badge>
+                    <div className="flex items-center justify-between gap-3">
+                      <h2 className="text-sm font-semibold">小鹤双拼键位图</h2>
+                      <span className="text-xs text-muted-foreground">
+                        点击任意键位查看映射与例字
+                      </span>
                     </div>
                   </FrameHeader>
-                  {articles.map((a) => (
-                    <FramePanel key={a.id}>
-                      <article className="library-row">
-                        <div className="grid min-w-0 gap-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-semibold">{a.title}</h3>
-                            <span className="text-xs text-muted-foreground tabular-nums">
-                              {a.syllables.split(" ").length} 字
-                            </span>
-                            {articleCompletion[a.id]?.articles || shadowCompleted.has(a.id) ? (
-                              <Badge variant="success-light">已练习</Badge>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">未练习</span>
-                            )}
-                          </div>
-                          {a.description && (
-                            <p className="text-xs text-muted-foreground">{a.description}</p>
-                          )}
-                          <blockquote className="article-excerpt">{a.text}</blockquote>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            aria-label={`练习《${a.title}》`}
-                            onClick={() => start("articles", groupId, "syllable", a.id)}
-                          >
-                            逐字练习
-                          </Button>
-                          <Button
-                            data-variant="ghost"
-                            aria-label={`影子跟打《${a.title}》`}
-                            onClick={() => startShadow(a.id)}
-                          >
-                            影子跟打
-                          </Button>
-                        </div>
-                      </article>
-                    </FramePanel>
-                  ))}
+                  <FramePanel>
+                    <Keyboard active={selectedKey} onKey={setSelectedKey} />
+                  </FramePanel>
                 </Frame>
-              );
-            })}
-          </div>
+
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <Frame spacing="default">
+                    <FramePanel className="flex flex-col gap-5">
+                      <div className="flex items-center gap-4">
+                        <kbd className="inspect-key">{selectedKey.toUpperCase()}</kbd>
+                        <div>
+                          <p className="text-xs text-muted-foreground">当前键位</p>
+                          <h2 className="mt-1 text-xl font-semibold">
+                            {KEYMAP[selectedKey].join(" / ")}
+                            {INITIALS[selectedKey] && (
+                              <small className="ml-2 text-sm font-normal text-muted-foreground">
+                                声母 {INITIALS[selectedKey]}
+                              </small>
+                            )}
+                          </h2>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2.5">
+                        {EXAMPLES[selectedKey].slice(0, 4).map((x) => (
+                          <div key={x.han} className="example">
+                            <strong>{x.han}</strong>
+                            <span>
+                              {x.py} · {x.answer}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <Button
+                          data-variant="solid"
+                          onClick={() => {
+                            setPage("practice");
+                            chooseGroup(GROUPS.find((g) => g.keys.includes(selectedKey))!.id);
+                          }}
+                        >
+                          练习所在分组
+                          <Icon name="arrow" />
+                        </Button>
+                      </div>
+                    </FramePanel>
+                  </Frame>
+
+                  <Frame spacing="default">
+                    <FramePanel className="flex flex-col gap-4">
+                      <h3 className="text-sm font-semibold">零声母，记住三个规则</h3>
+                      <div className="rule">
+                        <kbd>aa</kbd>
+                        <p>
+                          单字母重复打<small>a · o · e</small>
+                        </p>
+                      </div>
+                      <div className="rule">
+                        <kbd>ai</kbd>
+                        <p>
+                          双字母保持全拼<small>ai · an · er · ou…</small>
+                        </p>
+                      </div>
+                      <div className="rule">
+                        <kbd>ah</kbd>
+                        <p>
+                          三字母：首字母 + 韵母键<small>ang → ah · eng → eg</small>
+                        </p>
+                      </div>
+                      <a
+                        className="mt-accent-link text-xs underline"
+                        href="https://flypy.cc/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        规则来源：小鹤官方网站 ↗
+                      </a>
+                    </FramePanel>
+                  </Frame>
+                </div>
+              </div>
+            )}
+
+            {!session && page === "random" && (
+              <div className="grid gap-5 md:grid-cols-2">
+                {(["syllable", "mapping"] as const).map((type) => (
+                  <Frame key={type} spacing="default">
+                    <FramePanel className="flex flex-col gap-4">
+                      <div className="mode-art">
+                        <span>{type === "syllable" ? "鹤" : "iu"}</span>
+                        <kbd>{type === "syllable" ? "H E" : "Q"}</kbd>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          {type === "syllable" ? "组合输入" : "巩固映射"}
+                        </p>
+                        <h2 className="mt-1 text-xl font-semibold">
+                          随机{type === "syllable" ? "拼字" : "韵母"}
+                        </h2>
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                          {type === "syllable"
+                            ? "两键一字。练习一段时间后，会自动多出常错键位对应的字。"
+                            : "打乱所有韵母，找到对应按键。适合刚记完键位的你。"}
+                        </p>
+                      </div>
+                      <div className="mt-auto pt-2">
+                        <Button
+                          data-variant="solid"
+                          onClick={() => {
+                            setPracticeType(type);
+                            start("random", groupId, type);
+                          }}
+                        >
+                          开始{type === "syllable" ? "拼字" : "韵母"}练习 · 30 题
+                          <Icon name="arrow" />
+                        </Button>
+                      </div>
+                    </FramePanel>
+                  </Frame>
+                ))}
+              </div>
+            )}
+
+            {!session && page === "mistakes" && (
+              <div className="flex flex-col gap-6">
+                <Frame spacing="default">
+                  <FrameHeader>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2 id="key-stats-heading" className="text-sm font-semibold">
+                          键位错误率
+                        </h2>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          按应按的键位和位置记录。显示答案后的按键不计入。常错键会在随机拼字中多出现。
+                        </p>
+                      </div>
+                      {keyStats.some((stat) => stat.errors > 0) && (
+                        <Button
+                          data-variant="solid"
+                          onClick={() => {
+                            navigate("random");
+                            setPracticeType("syllable");
+                            start("random", groupId, "syllable");
+                          }}
+                        >
+                          去随机拼字
+                        </Button>
+                      )}
+                    </div>
+                  </FrameHeader>
+                  <FramePanel>
+                    {keyStats.length ? (
+                      <div className="overflow-x-auto">
+                        {/* Compact static key-error summary table preserved for row-level accessibility and tests. */}
+                        <table className="mt-data-table w-full min-w-72 text-left text-sm">
+                          <thead>
+                            <tr>
+                              <th scope="col">键位</th>
+                              <th scope="col">位置</th>
+                              <th scope="col" className="text-right">
+                                错 / 尝试
+                              </th>
+                              <th scope="col" className="text-right">
+                                错误率
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(showAllKeyStats ? keyStats : keyStats.slice(0, 8)).map((stat) => (
+                              <tr key={stat.role + ":" + stat.key}>
+                                <td>
+                                  <kbd>{stat.key.toUpperCase()}</kbd>
+                                </td>
+                                <td>{keyRoleLabels[stat.role]}</td>
+                                <td className="text-right tabular-nums">
+                                  {stat.errors} / {stat.attempts}
+                                </td>
+                                <td className="text-right font-semibold tabular-nums">
+                                  {Math.round((100 * stat.errors) / stat.attempts)}%
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        {keyStats.length > 8 && (
+                          <Button
+                            className="mt-3"
+                            data-variant="ghost"
+                            aria-expanded={showAllKeyStats}
+                            onClick={() => setShowAllKeyStats(!showAllKeyStats)}
+                          >
+                            {showAllKeyStats ? "只看前 8 个键位" : "查看全部键位"}
+                          </Button>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        从下一次练习开始记录键位数据。
+                      </p>
+                    )}
+                  </FramePanel>
+                </Frame>
+
+                {mistakes.length ? (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm text-muted-foreground">{mistakes.length} 道待复习</p>
+                      <Button data-variant="solid" onClick={() => start("mistakes")}>
+                        开始错题复习
+                        <Icon name="arrow" />
+                      </Button>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {mistakes
+                        .sort((a, b) => b.misses - a.misses)
+                        .map((x) => (
+                          <Frame key={x.id} spacing="sm">
+                            <FramePanel className="flex flex-col gap-3">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <strong className="text-3xl font-medium">
+                                  {x.han || x.prompt}
+                                </strong>
+                                <kbd>{x.answer.toUpperCase()}</kbd>
+                              </div>
+                              <p className="font-mono text-sm text-muted-foreground">
+                                {x.py || x.prompt}
+                              </p>
+                              <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
+                                <span>错过 {x.misses} 次</span>
+                                <span>已巩固 {x.streak} / 3</span>
+                              </div>
+                            </FramePanel>
+                          </Frame>
+                        ))}
+                    </div>
+                  </div>
+                ) : (
+                  <Frame spacing="default">
+                    <FramePanel className="py-12 text-center">
+                      <div className="mt-result-badge">✓</div>
+                      <h2 className="mt-4 text-lg font-semibold">这里还是一张白纸。</h2>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        练习中遇到不熟悉的键位，会自动收集在这里。
+                      </p>
+                      <div className="mt-5">
+                        <Button data-variant="solid" onClick={() => navigate("practice")}>
+                          去练习，慢慢熟悉
+                          <Icon name="arrow" />
+                        </Button>
+                      </div>
+                    </FramePanel>
+                  </Frame>
+                )}
+              </div>
+            )}
+
+            {!session && page === "articles" && (
+              <div className="flex flex-col gap-5">
+                <Frame spacing="default">
+                  <FramePanel className="flex flex-col gap-2">
+                    <p className="text-sm">
+                      文章练习进度{" "}
+                      <strong>
+                        已练习 {articleCount} / {ARTICLES.length} 篇
+                      </strong>
+                    </p>
+                    <Bar value={(articleCount / ARTICLES.length) * 100} label="文章练习完成度" />
+                  </FramePanel>
+                </Frame>
+
+                <div className="library-tools">
+                  <Input
+                    type="search"
+                    aria-label="搜索文章"
+                    placeholder="搜索篇名、正文或练习音节"
+                    value={search}
+                    onValueChange={setSearch}
+                  />
+                  <Choice
+                    label="文章分类"
+                    value={articleCategory}
+                    options={["全部", ...articleCategories].map((tag) => [tag, tag])}
+                    onChange={setArticleCategory}
+                  />
+                  <span className="library-count" role="status">
+                    {foundArticles.length} 篇
+                  </span>
+                </div>
+
+                {!foundArticles.length && (
+                  <div className="library-empty">
+                    <p className="text-sm text-muted-foreground">没有找到匹配的文章</p>
+                    <Button
+                      onClick={() => {
+                        setSearch("");
+                        setArticleCategory("全部");
+                      }}
+                    >
+                      清除筛选
+                    </Button>
+                  </div>
+                )}
+
+                {articleCategories.map((tag) => {
+                  const articles = foundArticles.filter((article) => article.tag === tag);
+                  if (!articles.length) return null;
+                  return (
+                    <Frame stacked key={tag} spacing="sm">
+                      <FrameHeader>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-sm font-semibold">{tag}</h2>
+                          <Badge variant="outline">{articles.length} 篇</Badge>
+                        </div>
+                      </FrameHeader>
+                      {articles.map((a) => (
+                        <FramePanel key={a.id}>
+                          <article className="library-row">
+                            <div className="grid min-w-0 gap-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="font-semibold">{a.title}</h3>
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                  {a.syllables.split(" ").length} 字
+                                </span>
+                                {articleCompletion[a.id]?.articles || shadowCompleted.has(a.id) ? (
+                                  <Badge variant="success-light">已练习</Badge>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">未练习</span>
+                                )}
+                              </div>
+                              {a.description && (
+                                <p className="text-xs text-muted-foreground">{a.description}</p>
+                              )}
+                              <blockquote className="article-excerpt">{a.text}</blockquote>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                aria-label={`练习《${a.title}》`}
+                                onClick={() => start("articles", groupId, "syllable", a.id)}
+                              >
+                                逐字练习
+                              </Button>
+                              <Button
+                                data-variant="ghost"
+                                aria-label={`影子跟打《${a.title}》`}
+                                onClick={() => startShadow(a.id)}
+                              >
+                                影子跟打
+                              </Button>
+                            </div>
+                          </article>
+                        </FramePanel>
+                      ))}
+                    </Frame>
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </main>
 
@@ -1878,19 +2141,43 @@ export default function App() {
             <span>
               <kbd>tab</kbd> + <kbd>enter</kbd> 重打
             </span>
-            <span>
-              <kbd>space</kbd> 重听
-            </span>
+            {track === "shape" ? (
+              <span>
+                <kbd>?</kbd> 看拆解
+              </span>
+            ) : (
+              <span>
+                <kbd>space</kbd> 重听
+              </span>
+            )}
             <span>
               <kbd>esc</kbd> 退出专注
             </span>
           </div>
           <div className="mt-footer-meta tabular-nums">
-            <span>今日 {day} / 50 题</span>
-            <span className="mt-dot-sep" aria-hidden="true" />
-            <span>已掌握 {mastered} / 8 组</span>
-            <span className="mt-dot-sep" aria-hidden="true" />
-            <span>本地保存</span>
+            {track === "shape" ? (
+              <>
+                <span>今日形码 {shapeSummary.todayCount} / 40 题</span>
+                <span className="mt-dot-sep" aria-hidden="true" />
+                <span>已掌握 {shapeSummary.masteredCount} / 8 组</span>
+                {shapeSummary.dictCharCount > 0 && (
+                  <>
+                    <span className="mt-dot-sep" aria-hidden="true" />
+                    <span>本地词典 {shapeSummary.dictCharCount} 字</span>
+                  </>
+                )}
+                <span className="mt-dot-sep" aria-hidden="true" />
+                <span>本地保存</span>
+              </>
+            ) : (
+              <>
+                <span>今日 {day} / 50 题</span>
+                <span className="mt-dot-sep" aria-hidden="true" />
+                <span>已掌握 {mastered} / 8 组</span>
+                <span className="mt-dot-sep" aria-hidden="true" />
+                <span>本地保存</span>
+              </>
+            )}
           </div>
         </div>
       </footer>

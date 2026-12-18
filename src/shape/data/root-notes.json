@@ -1,0 +1,1996 @@
+{
+  "generatedAt": "2026-10-07",
+  "files": {
+    "flypy.md": "f7b1082a9afdc9a51803bd505ad35a9f36e43fec713356cb40f06042efe3d4fd",
+    "flypy-component-table.md": "5968f2634605868af4bf9db909f47483f3064c5f9c8489ea45aac74e3ab4fd83",
+    "flypy-small-char-table.md": "bcb805d10962a0484049c61e0dcbe36f8c70f8ee81a974b949e4e7f4953c388d"
+  },
+  "roots": [
+    {
+      "key": "a",
+      "root": "一",
+      "mnemonic": "横 A",
+      "kind": "stroke"
+    },
+    {
+      "key": "l",
+      "root": "丨",
+      "mnemonic": "竖 L",
+      "kind": "stroke"
+    },
+    {
+      "key": "p",
+      "root": "丿",
+      "mnemonic": "撇 P",
+      "kind": "stroke"
+    },
+    {
+      "key": "d",
+      "root": "丶",
+      "mnemonic": "点 D",
+      "kind": "stroke"
+    },
+    {
+      "key": "v",
+      "root": "乛",
+      "mnemonic": "折 V",
+      "kind": "stroke"
+    },
+    {
+      "key": "n",
+      "root": "乀",
+      "mnemonic": "捺 N",
+      "kind": "stroke"
+    },
+    {
+      "key": "a",
+      "root": "鱼",
+      "kind": "component",
+      "mnemonic": "A 像鱼"
+    },
+    {
+      "key": "b",
+      "root": "冖",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "b",
+      "root": "宀",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "b",
+      "root": "丷",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "b",
+      "root": "疒",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "b",
+      "root": "勹",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "b",
+      "root": "比左",
+      "kind": "component",
+      "mnemonic": "宝盖 倒八 病 勹bāo 匕"
+    },
+    {
+      "key": "c",
+      "root": "艹",
+      "kind": "component",
+      "mnemonic": "草"
+    },
+    {
+      "key": "c",
+      "root": "廾",
+      "kind": "component",
+      "mnemonic": "草"
+    },
+    {
+      "key": "d",
+      "root": "冫",
+      "kind": "component",
+      "mnemonic": "点 刀"
+    },
+    {
+      "key": "d",
+      "root": "氵",
+      "kind": "component",
+      "mnemonic": "点 刀"
+    },
+    {
+      "key": "d",
+      "root": "刂",
+      "kind": "component",
+      "mnemonic": "点 刀"
+    },
+    {
+      "key": "d",
+      "root": "⺈",
+      "kind": "component",
+      "mnemonic": "点 刀"
+    },
+    {
+      "key": "e",
+      "root": "阝",
+      "kind": "component",
+      "mnemonic": "耳 彐山像E 儿"
+    },
+    {
+      "key": "e",
+      "root": "卩",
+      "kind": "component",
+      "mnemonic": "耳 彐山像E 儿"
+    },
+    {
+      "key": "e",
+      "root": "彐",
+      "kind": "component",
+      "mnemonic": "耳 彐山像E 儿"
+    },
+    {
+      "key": "e",
+      "root": "山",
+      "kind": "component",
+      "mnemonic": "耳 彐山像E 儿"
+    },
+    {
+      "key": "e",
+      "root": "见下",
+      "kind": "component",
+      "mnemonic": "耳 彐山像E 儿"
+    },
+    {
+      "key": "f",
+      "root": "扌",
+      "kind": "component",
+      "mnemonic": "扶手 丰变形 缶fǒu"
+    },
+    {
+      "key": "f",
+      "root": "龶",
+      "kind": "component",
+      "mnemonic": "扶手 丰变形 缶fǒu"
+    },
+    {
+      "key": "f",
+      "root": "寿上",
+      "kind": "component",
+      "mnemonic": "扶手 丰变形 缶fǒu"
+    },
+    {
+      "key": "f",
+      "root": "带上",
+      "kind": "component",
+      "mnemonic": "扶手 丰变形 缶fǒu"
+    },
+    {
+      "key": "f",
+      "root": "缶",
+      "kind": "component",
+      "mnemonic": "扶手 丰变形 缶fǒu"
+    },
+    {
+      "key": "g",
+      "root": "既左",
+      "kind": "component",
+      "mnemonic": "艮gèn"
+    },
+    {
+      "key": "g",
+      "root": "艮",
+      "kind": "component",
+      "mnemonic": "艮gèn"
+    },
+    {
+      "key": "g",
+      "root": "鬼",
+      "kind": "component",
+      "mnemonic": "艮gèn"
+    },
+    {
+      "key": "g",
+      "root": "革",
+      "kind": "component",
+      "mnemonic": "艮gèn"
+    },
+    {
+      "key": "g",
+      "root": "骨",
+      "kind": "component",
+      "mnemonic": "艮gèn"
+    },
+    {
+      "key": "h",
+      "root": "灬",
+      "kind": "component",
+      "mnemonic": "火 虎头 禾"
+    },
+    {
+      "key": "h",
+      "root": "虍",
+      "kind": "component",
+      "mnemonic": "火 虎头 禾"
+    },
+    {
+      "key": "h",
+      "root": "余下",
+      "kind": "component",
+      "mnemonic": "火 虎头 禾"
+    },
+    {
+      "key": "h",
+      "root": "黑",
+      "kind": "component",
+      "mnemonic": "火 虎头 禾"
+    },
+    {
+      "key": "i",
+      "root": "彳",
+      "kind": "component",
+      "mnemonic": "彳chì 亍chù"
+    },
+    {
+      "key": "i",
+      "root": "亍",
+      "kind": "component",
+      "mnemonic": "彳chì 亍chù"
+    },
+    {
+      "key": "i",
+      "root": "虫",
+      "kind": "component",
+      "mnemonic": "彳chì 亍chù"
+    },
+    {
+      "key": "j",
+      "root": "钅",
+      "kind": "component",
+      "mnemonic": "金 卷字头"
+    },
+    {
+      "key": "j",
+      "root": "金",
+      "kind": "component",
+      "mnemonic": "金 卷字头"
+    },
+    {
+      "key": "j",
+      "root": "龹",
+      "kind": "component",
+      "mnemonic": "金 卷字头"
+    },
+    {
+      "key": "k",
+      "root": "匚",
+      "kind": "component",
+      "mnemonic": "框"
+    },
+    {
+      "key": "k",
+      "root": "冂",
+      "kind": "component",
+      "mnemonic": "框"
+    },
+    {
+      "key": "k",
+      "root": "凵",
+      "kind": "component",
+      "mnemonic": "框"
+    },
+    {
+      "key": "k",
+      "root": "囗",
+      "kind": "component",
+      "mnemonic": "框"
+    },
+    {
+      "key": "k",
+      "root": "㠯",
+      "kind": "component",
+      "mnemonic": "框"
+    },
+    {
+      "key": "l",
+      "root": "耂",
+      "kind": "component",
+      "mnemonic": "老字头"
+    },
+    {
+      "key": "l",
+      "root": "立",
+      "kind": "component",
+      "mnemonic": "老字头"
+    },
+    {
+      "key": "l",
+      "root": "龙",
+      "kind": "component",
+      "mnemonic": "老字头"
+    },
+    {
+      "key": "m",
+      "root": "朩",
+      "kind": "component",
+      "mnemonic": "木"
+    },
+    {
+      "key": "n",
+      "root": "⺧",
+      "kind": "component",
+      "mnemonic": "无尾牛 牛"
+    },
+    {
+      "key": "n",
+      "root": "牜",
+      "kind": "component",
+      "mnemonic": "无尾牛 牛"
+    },
+    {
+      "key": "o",
+      "root": "日",
+      "kind": "component",
+      "mnemonic": "圆的"
+    },
+    {
+      "key": "o",
+      "root": "月",
+      "kind": "component",
+      "mnemonic": "圆的"
+    },
+    {
+      "key": "o",
+      "root": "目",
+      "kind": "component",
+      "mnemonic": "圆的"
+    },
+    {
+      "key": "p",
+      "root": "礻",
+      "kind": "component",
+      "mnemonic": "强记"
+    },
+    {
+      "key": "p",
+      "root": "衤",
+      "kind": "component",
+      "mnemonic": "强记"
+    },
+    {
+      "key": "q",
+      "root": "犭",
+      "kind": "component",
+      "mnemonic": "反犬 且 其"
+    },
+    {
+      "key": "q",
+      "root": "求",
+      "kind": "component",
+      "mnemonic": "反犬 且 其"
+    },
+    {
+      "key": "q",
+      "root": "具上",
+      "kind": "component",
+      "mnemonic": "反犬 且 其"
+    },
+    {
+      "key": "q",
+      "root": "其上",
+      "kind": "component",
+      "mnemonic": "反犬 且 其"
+    },
+    {
+      "key": "r",
+      "root": "亻",
+      "kind": "component",
+      "mnemonic": "人"
+    },
+    {
+      "key": "s",
+      "root": "纟",
+      "kind": "component",
+      "mnemonic": "丝 私 四"
+    },
+    {
+      "key": "s",
+      "root": "厶",
+      "kind": "component",
+      "mnemonic": "丝 私 四"
+    },
+    {
+      "key": "s",
+      "root": "龴",
+      "kind": "component",
+      "mnemonic": "丝 私 四"
+    },
+    {
+      "key": "s",
+      "root": "罒",
+      "kind": "component",
+      "mnemonic": "丝 私 四"
+    },
+    {
+      "key": "t",
+      "root": "田",
+      "kind": "component",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "饣",
+      "kind": "component",
+      "mnemonic": "食 手十变形 水"
+    },
+    {
+      "key": "u",
+      "root": "龵",
+      "kind": "component",
+      "mnemonic": "食 手十变形 水"
+    },
+    {
+      "key": "u",
+      "root": "𠂇",
+      "kind": "component",
+      "mnemonic": "食 手十变形 水"
+    },
+    {
+      "key": "u",
+      "root": "氺",
+      "kind": "component",
+      "mnemonic": "食 手十变形 水"
+    },
+    {
+      "key": "u",
+      "root": "石",
+      "kind": "component",
+      "mnemonic": "食 手十变形 水"
+    },
+    {
+      "key": "v",
+      "root": "⺮",
+      "kind": "component",
+      "mnemonic": "竹 豸zhì"
+    },
+    {
+      "key": "v",
+      "root": "豸",
+      "kind": "component",
+      "mnemonic": "竹 豸zhì"
+    },
+    {
+      "key": "w",
+      "root": "亠",
+      "kind": "component",
+      "mnemonic": "文字头 反文"
+    },
+    {
+      "key": "w",
+      "root": "夂",
+      "kind": "component",
+      "mnemonic": "文字头 反文"
+    },
+    {
+      "key": "w",
+      "root": "攵",
+      "kind": "component",
+      "mnemonic": "文字头 反文"
+    },
+    {
+      "key": "w",
+      "root": "文",
+      "kind": "component",
+      "mnemonic": "文字头 反文"
+    },
+    {
+      "key": "x",
+      "root": "忄",
+      "kind": "component",
+      "mnemonic": "心 乂像X 兴字头 小"
+    },
+    {
+      "key": "x",
+      "root": "乂",
+      "kind": "component",
+      "mnemonic": "心 乂像X 兴字头 小"
+    },
+    {
+      "key": "x",
+      "root": "⺍",
+      "kind": "component",
+      "mnemonic": "心 乂像X 兴字头 小"
+    },
+    {
+      "key": "x",
+      "root": "⺌",
+      "kind": "component",
+      "mnemonic": "心 乂像X 兴字头 小"
+    },
+    {
+      "key": "x",
+      "root": "⺗",
+      "kind": "component",
+      "mnemonic": "心 乂像X 兴字头 小"
+    },
+    {
+      "key": "y",
+      "root": "讠",
+      "kind": "component",
+      "mnemonic": "言 衣底 羊变形 无尾羊"
+    },
+    {
+      "key": "y",
+      "root": "𧘇",
+      "kind": "component",
+      "mnemonic": "言 衣底 羊变形 无尾羊"
+    },
+    {
+      "key": "y",
+      "root": "⺶",
+      "kind": "component",
+      "mnemonic": "言 衣底 羊变形 无尾羊"
+    },
+    {
+      "key": "y",
+      "root": "⺷",
+      "kind": "component",
+      "mnemonic": "言 衣底 羊变形 无尾羊"
+    },
+    {
+      "key": "y",
+      "root": "羊",
+      "kind": "component",
+      "mnemonic": "言 衣底 羊变形 无尾羊"
+    },
+    {
+      "key": "z",
+      "root": "⻊",
+      "kind": "component",
+      "mnemonic": "足 走之底"
+    },
+    {
+      "key": "z",
+      "root": "廴",
+      "kind": "component",
+      "mnemonic": "足 走之底"
+    },
+    {
+      "key": "z",
+      "root": "辶",
+      "kind": "component",
+      "mnemonic": "足 走之底"
+    },
+    {
+      "key": "a",
+      "root": "凹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "百",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "白",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "八",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "卜",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "匕",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "卞",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "不",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "巴",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "本",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "必",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "丙",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "半",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "b",
+      "root": "办",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "c",
+      "root": "寸",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "c",
+      "root": "才",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "c",
+      "root": "匆",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "c",
+      "root": "册",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "大",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "丁",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "刀",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "歹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "刁",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "东",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "丹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "电",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "d",
+      "root": "氐",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "e",
+      "root": "二",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "e",
+      "root": "耳",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "e",
+      "root": "儿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "e",
+      "root": "而",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "非",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "方",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "飞",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "夫",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "凡",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "甫",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "弗",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "乏",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "f",
+      "root": "丰",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "广",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "弓",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "戈",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "工",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "瓜",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "干",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "个",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "甘",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "丐",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "果",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "更",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "g",
+      "root": "夬",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "h",
+      "root": "禾",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "h",
+      "root": "户",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "h",
+      "root": "互",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "h",
+      "root": "乎",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "h",
+      "root": "火",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "川",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "厂",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "车",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "长",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "叉",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "尺",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "丑",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "臣",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "成",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "垂",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "斥",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "串",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "产",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "i",
+      "root": "出",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "巾",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "几",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "九",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "斤",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "久",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "巨",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "己",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "井",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "及",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "夹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "甲",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "臼",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "韭",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "戋",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "柬",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "j",
+      "root": "击",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "k",
+      "root": "口",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "k",
+      "root": "开",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "k",
+      "root": "亏",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "了",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "力",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "乐",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "来",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "良",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "两",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "里",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "吏",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "耒",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "卵",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "l",
+      "root": "丽",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "木",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "毛",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "米",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "门",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "马",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "皿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "末",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "灭",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "母",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "民",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "么",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "m",
+      "root": "面",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "廿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "女",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "牛",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "鸟",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "乃",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "内",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "农",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "n",
+      "root": "年",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "p",
+      "root": "片",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "p",
+      "root": "平",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "p",
+      "root": "爿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "七",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "千",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "犬",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "丘",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "曲",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "且",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "气",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "q",
+      "root": "乞",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "r",
+      "root": "人",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "r",
+      "root": "入",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "r",
+      "root": "冉",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "r",
+      "root": "壬",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "r",
+      "root": "刃",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "s",
+      "root": "三",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "s",
+      "root": "巳",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "s",
+      "root": "肃",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "t",
+      "root": "土",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "t",
+      "root": "天",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "t",
+      "root": "太",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "t",
+      "root": "屯",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "十",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "尸",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "士",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "手",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "身",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "水",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "上",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "少",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "术",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "失",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "生",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "世",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "申",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "史",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "升",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "事",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "书",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "束",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "勺",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "戍",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "豕",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "氏",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "u",
+      "root": "矢",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "止",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "爪",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "主",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "舟",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "之",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "正",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "丈",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "中",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "专",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "朱",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "州",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "重",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "v",
+      "root": "乍",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "王",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "瓦",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "五",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "无",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "万",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "午",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "亡",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "未",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "乌",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "韦",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "勿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "为",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "戊",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "我",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "丸",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "w",
+      "root": "兀",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "小",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "西",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "心",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "血",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "下",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "夕",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "乡",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "戌",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "x",
+      "root": "习",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "又",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "酉",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "已",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "于",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "义",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "与",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "夭",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "玉",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "牙",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "丫",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "永",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "尤",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "也",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "业",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "由",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "央",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "亚",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "严",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "用",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "幺",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "禺",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "臾",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "尹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "禹",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "夷",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "弋",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "聿",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "雨",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "y",
+      "root": "曳",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "z",
+      "root": "再",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "z",
+      "root": "自",
+      "kind": "small",
+      "mnemonic": ""
+    },
+    {
+      "key": "z",
+      "root": "子",
+      "kind": "small",
+      "mnemonic": ""
+    }
+  ]
+}
